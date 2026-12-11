@@ -1,0 +1,6 @@
+{
+  "capacities": [100],
+  "repetitions": 3,
+  "workloads": [ { "label": "mixed", "config": { "type": "ZIPFIAN", "requestCount": 30000, "keySpaceSize": 1000, "updateExistingRatio": 0.6 } } ],
+  "sweep": { "parameter": "readRatio", "values": [0.5, 0.7, 0.9, 1.0] }
+}

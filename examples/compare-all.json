@@ -1,0 +1,13 @@
+{
+  "policies": ["LRU", "LFU", "FIFO"],
+  "capacities": [50, 100, 200],
+  "repetitions": 3,
+  "timelinePoints": 40,
+  "workloads": [
+    { "label": "random",         "config": { "type": "RANDOM",         "requestCount": 20000, "keySpaceSize": 1000 } },
+    { "label": "recency-biased", "config": { "type": "RECENCY_BIASED", "requestCount": 20000, "keySpaceSize": 1000, "recencyBias": 0.8, "recencyWindowSize": 50 } },
+    { "label": "zipfian",        "config": { "type": "ZIPFIAN",        "requestCount": 20000, "keySpaceSize": 1000, "zipfExponent": 1.0 } },
+    { "label": "hotset-shift",   "config": { "type": "HOTSET_SHIFT",   "requestCount": 20000, "keySpaceSize": 1000, "phaseCount": 4, "hotSetSize": 50 } },
+    { "label": "loop",           "config": { "type": "LOOP",           "requestCount": 20000, "keySpaceSize": 150 } }
+  ]
+}

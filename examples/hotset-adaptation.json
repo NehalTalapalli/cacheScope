@@ -1,0 +1,6 @@
+{
+  "capacities": [100],
+  "repetitions": 3,
+  "timelinePoints": 200,
+  "workloads": [ { "label": "shifting hot set", "config": { "type": "HOTSET_SHIFT", "requestCount": 40000, "keySpaceSize": 2000, "phaseCount": 4, "hotSetSize": 80, "hotSetProbability": 0.95 } } ]
+}

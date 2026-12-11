@@ -1,0 +1,7 @@
+{
+  "capacities": [100],
+  "repetitions": 5,
+  "timelinePoints": 0,
+  "workloads": [ { "label": "zipf", "config": { "type": "ZIPFIAN", "requestCount": 50000, "keySpaceSize": 5000 } } ],
+  "sweep": { "parameter": "zipfExponent", "values": [0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6] }
+}

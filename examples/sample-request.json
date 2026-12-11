@@ -1,0 +1,10 @@
+{
+  "capacities": [50, 100],
+  "repetitions": 2,
+  "timelinePoints": 8,
+  "topKeys": 5,
+  "workloads": [
+    { "label": "zipfian",      "config": { "type": "ZIPFIAN",      "requestCount": 5000, "keySpaceSize": 500 } },
+    { "label": "hotset-shift", "config": { "type": "HOTSET_SHIFT", "requestCount": 5000, "keySpaceSize": 500, "phaseCount": 2, "hotSetSize": 40 } }
+  ]
+}
