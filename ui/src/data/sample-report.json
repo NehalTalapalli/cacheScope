@@ -1,0 +1,2683 @@
+{
+  "schemaVersion": "1.0",
+  "startedAt": "2026-12-11T14:50:30.580474018Z",
+  "durationMillis": 102,
+  "javaVersion": "21.0.13.1",
+  "availableProcessors": 2,
+  "totalRuns": 24,
+  "request": {
+    "policies": ["LRU", "LFU", "FIFO"],
+    "capacities": [50, 100],
+    "workloads": [
+      {
+        "label": "zipfian",
+        "config": {
+          "type": "ZIPFIAN",
+          "requestCount": 5000,
+          "keySpaceSize": 500,
+          "seed": 42,
+          "keyPrefix": "KEY_",
+          "readRatio": 1,
+          "updateExistingRatio": 0,
+          "recencyBias": 0.8,
+          "recencyWindowSize": 10,
+          "zipfExponent": 1,
+          "phaseCount": 4,
+          "hotSetSize": 10,
+          "hotSetProbability": 0.9,
+          "scanStep": 1
+        }
+      },
+      {
+        "label": "hotset-shift",
+        "config": {
+          "type": "HOTSET_SHIFT",
+          "requestCount": 5000,
+          "keySpaceSize": 500,
+          "seed": 42,
+          "keyPrefix": "KEY_",
+          "readRatio": 1,
+          "updateExistingRatio": 0,
+          "recencyBias": 0.8,
+          "recencyWindowSize": 10,
+          "zipfExponent": 1,
+          "phaseCount": 2,
+          "hotSetSize": 40,
+          "hotSetProbability": 0.9,
+          "scanStep": 1
+        }
+      }
+    ],
+    "sweep": null,
+    "repetitions": 2,
+    "timelinePoints": 8,
+    "topKeys": 5,
+    "readThrough": true
+  },
+  "workloads": [
+    {
+      "label": "zipfian",
+      "baseLabel": "zipfian",
+      "sweepValue": null,
+      "config": {
+        "type": "ZIPFIAN",
+        "requestCount": 5000,
+        "keySpaceSize": 500,
+        "seed": 42,
+        "keyPrefix": "KEY_",
+        "readRatio": 1,
+        "updateExistingRatio": 0,
+        "recencyBias": 0.8,
+        "recencyWindowSize": 10,
+        "zipfExponent": 1,
+        "phaseCount": 4,
+        "hotSetSize": 10,
+        "hotSetProbability": 0.9,
+        "scanStep": 1
+      },
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 0,
+      "distinctKeys": 471,
+      "topKeys": [
+        {
+          "key": "KEY_0",
+          "count": 700
+        },
+        {
+          "key": "KEY_1",
+          "count": 314
+        },
+        {
+          "key": "KEY_2",
+          "count": 266
+        },
+        {
+          "key": "KEY_3",
+          "count": 185
+        },
+        {
+          "key": "KEY_4",
+          "count": 156
+        }
+      ]
+    },
+    {
+      "label": "hotset-shift",
+      "baseLabel": "hotset-shift",
+      "sweepValue": null,
+      "config": {
+        "type": "HOTSET_SHIFT",
+        "requestCount": 5000,
+        "keySpaceSize": 500,
+        "seed": 42,
+        "keyPrefix": "KEY_",
+        "readRatio": 1,
+        "updateExistingRatio": 0,
+        "recencyBias": 0.8,
+        "recencyWindowSize": 10,
+        "zipfExponent": 1,
+        "phaseCount": 2,
+        "hotSetSize": 40,
+        "hotSetProbability": 0.9,
+        "scanStep": 1
+      },
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 0,
+      "distinctKeys": 351,
+      "topKeys": [
+        {
+          "key": "KEY_65",
+          "count": 74
+        },
+        {
+          "key": "KEY_20",
+          "count": 73
+        },
+        {
+          "key": "KEY_2",
+          "count": 72
+        },
+        {
+          "key": "KEY_27",
+          "count": 72
+        },
+        {
+          "key": "KEY_16",
+          "count": 70
+        }
+      ]
+    }
+  ],
+  "aggregates": [
+    {
+      "policy": "LRU",
+      "capacity": 50,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetitions": 2,
+      "hitRate": {
+        "count": 2,
+        "mean": 0.5344,
+        "stddev": 0.008485281374238578,
+        "min": 0.5284,
+        "max": 0.5404
+      },
+      "missRate": {
+        "count": 2,
+        "mean": 0.4656,
+        "stddev": 0.008485281374238578,
+        "min": 0.4596,
+        "max": 0.4716
+      },
+      "evictions": {
+        "count": 2,
+        "mean": 2278,
+        "stddev": 42.42640687119285,
+        "min": 2248,
+        "max": 2308
+      },
+      "throughputOpsPerSec": {
+        "count": 2,
+        "mean": 1684528.5598109162,
+        "stddev": 1187648.850090376,
+        "min": 844734.0042436058,
+        "max": 2524323.1153782266
+      },
+      "avgNanosPerRequest": {
+        "count": 2,
+        "mean": 789.9752,
+        "stddev": 556.9588787412586,
+        "min": 396.1458,
+        "max": 1183.8046
+      },
+      "meanTimeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.5008,
+          "windowHitRate": 0.5008
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.5276000000000001,
+          "windowHitRate": 0.5544
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.5330666666666666,
+          "windowHitRate": 0.544
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.5331999999999999,
+          "windowHitRate": 0.5336
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.5316799999999999,
+          "windowHitRate": 0.5256000000000001
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.5366666666666666,
+          "windowHitRate": 0.5616000000000001
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.5371428571428571,
+          "windowHitRate": 0.54
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.5344,
+          "windowHitRate": 0.5152000000000001
+        }
+      ]
+    },
+    {
+      "policy": "LFU",
+      "capacity": 50,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetitions": 2,
+      "hitRate": {
+        "count": 2,
+        "mean": 0.6115999999999999,
+        "stddev": 0.011879393923934025,
+        "min": 0.6032,
+        "max": 0.62
+      },
+      "missRate": {
+        "count": 2,
+        "mean": 0.38839999999999997,
+        "stddev": 0.011879393923933985,
+        "min": 0.38,
+        "max": 0.3968
+      },
+      "evictions": {
+        "count": 2,
+        "mean": 1892,
+        "stddev": 59.39696961966999,
+        "min": 1850,
+        "max": 1934
+      },
+      "throughputOpsPerSec": {
+        "count": 2,
+        "mean": 1086280.5373467177,
+        "stddev": 982478.6057449321,
+        "min": 391563.25285377173,
+        "max": 1780997.8218396637
+      },
+      "avgNanosPerRequest": {
+        "count": 2,
+        "mean": 1557.6743999999999,
+        "stddev": 1408.8273885994408,
+        "min": 561.483,
+        "max": 2553.8658
+      },
+      "meanTimeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.5448,
+          "windowHitRate": 0.5448
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.5796,
+          "windowHitRate": 0.6144000000000001
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.5960000000000001,
+          "windowHitRate": 0.6288
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.6002000000000001,
+          "windowHitRate": 0.6128
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.604,
+          "windowHitRate": 0.6192
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.6102666666666667,
+          "windowHitRate": 0.6416
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.6116571428571429,
+          "windowHitRate": 0.62
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.6115999999999999,
+          "windowHitRate": 0.6112
+        }
+      ]
+    },
+    {
+      "policy": "FIFO",
+      "capacity": 50,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetitions": 2,
+      "hitRate": {
+        "count": 2,
+        "mean": 0.4774,
+        "stddev": 0.00735391052434007,
+        "min": 0.4722,
+        "max": 0.4826
+      },
+      "missRate": {
+        "count": 2,
+        "mean": 0.5226,
+        "stddev": 0.007353910524340148,
+        "min": 0.5174,
+        "max": 0.5278
+      },
+      "evictions": {
+        "count": 2,
+        "mean": 2563,
+        "stddev": 36.76955262170047,
+        "min": 2537,
+        "max": 2589
+      },
+      "throughputOpsPerSec": {
+        "count": 2,
+        "mean": 7523842.341054938,
+        "stddev": 6356703.835119817,
+        "min": 3028973.9532471816,
+        "max": 1.2018710728862694E7
+      },
+      "avgNanosPerRequest": {
+        "count": 2,
+        "mean": 206.67419999999998,
+        "stddev": 174.61379707434347,
+        "min": 83.2036,
+        "max": 330.1448
+      },
+      "meanTimeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.448,
+          "windowHitRate": 0.448
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.4708,
+          "windowHitRate": 0.49360000000000004
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.4749333333333333,
+          "windowHitRate": 0.4832
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.4756,
+          "windowHitRate": 0.4776
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.47424,
+          "windowHitRate": 0.4688
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.4789333333333333,
+          "windowHitRate": 0.5024
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.4790857142857143,
+          "windowHitRate": 0.48
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.4774,
+          "windowHitRate": 0.4656
+        }
+      ]
+    },
+    {
+      "policy": "LRU",
+      "capacity": 100,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetitions": 2,
+      "hitRate": {
+        "count": 2,
+        "mean": 0.6641,
+        "stddev": 0.010040916292848968,
+        "min": 0.657,
+        "max": 0.6712
+      },
+      "missRate": {
+        "count": 2,
+        "mean": 0.3359,
+        "stddev": 0.010040916292849008,
+        "min": 0.3288,
+        "max": 0.343
+      },
+      "evictions": {
+        "count": 2,
+        "mean": 1579.5,
+        "stddev": 50.204581464244875,
+        "min": 1544,
+        "max": 1615
+      },
+      "throughputOpsPerSec": {
+        "count": 2,
+        "mean": 9293576.692304097,
+        "stddev": 6757964.221909863,
+        "min": 4514974.363975562,
+        "max": 1.407217902063263E7
+      },
+      "avgNanosPerRequest": {
+        "count": 2,
+        "mean": 146.2737,
+        "stddev": 106.36512334642403,
+        "min": 71.0622,
+        "max": 221.4852
+      },
+      "meanTimeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.6135999999999999,
+          "windowHitRate": 0.6135999999999999
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.6516,
+          "windowHitRate": 0.6896
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.6605333333333334,
+          "windowHitRate": 0.6784
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.6597999999999999,
+          "windowHitRate": 0.6576
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.66032,
+          "windowHitRate": 0.6624
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.6658666666666666,
+          "windowHitRate": 0.6936
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.6661714285714286,
+          "windowHitRate": 0.6679999999999999
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.6641,
+          "windowHitRate": 0.6496
+        }
+      ]
+    },
+    {
+      "policy": "LFU",
+      "capacity": 100,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetitions": 2,
+      "hitRate": {
+        "count": 2,
+        "mean": 0.7081,
+        "stddev": 0.010040916292848968,
+        "min": 0.701,
+        "max": 0.7152
+      },
+      "missRate": {
+        "count": 2,
+        "mean": 0.2919,
+        "stddev": 0.010040916292848968,
+        "min": 0.2848,
+        "max": 0.299
+      },
+      "evictions": {
+        "count": 2,
+        "mean": 1359.5,
+        "stddev": 50.204581464244875,
+        "min": 1324,
+        "max": 1395
+      },
+      "throughputOpsPerSec": {
+        "count": 2,
+        "mean": 3566609.2781815785,
+        "stddev": 1891259.891794599,
+        "min": 2229286.5837074816,
+        "max": 4903931.972655675
+      },
+      "avgNanosPerRequest": {
+        "count": 2,
+        "mean": 326.246,
+        "stddev": 172.99791665797596,
+        "min": 203.918,
+        "max": 448.574
+      },
+      "meanTimeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.6232,
+          "windowHitRate": 0.6232
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.672,
+          "windowHitRate": 0.7208
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.6930666666666667,
+          "windowHitRate": 0.7352000000000001
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.7,
+          "windowHitRate": 0.7208
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.70336,
+          "windowHitRate": 0.7168
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.7086666666666667,
+          "windowHitRate": 0.7352
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.7099428571428572,
+          "windowHitRate": 0.7176
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.7081,
+          "windowHitRate": 0.6952
+        }
+      ]
+    },
+    {
+      "policy": "FIFO",
+      "capacity": 100,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetitions": 2,
+      "hitRate": {
+        "count": 2,
+        "mean": 0.6105,
+        "stddev": 0.0021213203435596446,
+        "min": 0.609,
+        "max": 0.612
+      },
+      "missRate": {
+        "count": 2,
+        "mean": 0.3895,
+        "stddev": 0.0021213203435596446,
+        "min": 0.388,
+        "max": 0.391
+      },
+      "evictions": {
+        "count": 2,
+        "mean": 1847.5,
+        "stddev": 10.606601717798213,
+        "min": 1840,
+        "max": 1855
+      },
+      "throughputOpsPerSec": {
+        "count": 2,
+        "mean": 7384323.843372554,
+        "stddev": 2603576.6438720273,
+        "min": 5543317.14315173,
+        "max": 9225330.543593377
+      },
+      "avgNanosPerRequest": {
+        "count": 2,
+        "mean": 144.3973,
+        "stddev": 50.91182966678766,
+        "min": 108.3972,
+        "max": 180.3974
+      },
+      "meanTimeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.5736,
+          "windowHitRate": 0.5736
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.6048,
+          "windowHitRate": 0.636
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.6112,
+          "windowHitRate": 0.624
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.6096,
+          "windowHitRate": 0.6048
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.60928,
+          "windowHitRate": 0.6080000000000001
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.6129333333333333,
+          "windowHitRate": 0.6312
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.6132571428571428,
+          "windowHitRate": 0.6152
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.6105,
+          "windowHitRate": 0.5912
+        }
+      ]
+    },
+    {
+      "policy": "LRU",
+      "capacity": 50,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetitions": 2,
+      "hitRate": {
+        "count": 2,
+        "mean": 0.8457,
+        "stddev": 0.0032526911934580745,
+        "min": 0.8434,
+        "max": 0.848
+      },
+      "missRate": {
+        "count": 2,
+        "mean": 0.1543,
+        "stddev": 0.0032526911934581135,
+        "min": 0.152,
+        "max": 0.1566
+      },
+      "evictions": {
+        "count": 2,
+        "mean": 721.5,
+        "stddev": 16.263455967290593,
+        "min": 710,
+        "max": 733
+      },
+      "throughputOpsPerSec": {
+        "count": 2,
+        "mean": 1.028078680644785E7,
+        "stddev": 4781737.85593937,
+        "min": 6899587.5426567,
+        "max": 1.3661986070239002E7
+      },
+      "avgNanosPerRequest": {
+        "count": 2,
+        "mean": 109.066,
+        "stddev": 50.7281233250354,
+        "min": 73.1958,
+        "max": 144.9362
+      },
+      "meanTimeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.784,
+          "windowHitRate": 0.784
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.8224,
+          "windowHitRate": 0.8608
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.8389333333333333,
+          "windowHitRate": 0.872
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.8478,
+          "windowHitRate": 0.8744000000000001
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.8409599999999999,
+          "windowHitRate": 0.8136000000000001
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.8417333333333333,
+          "windowHitRate": 0.8455999999999999
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.8470857142857142,
+          "windowHitRate": 0.8792
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.8457,
+          "windowHitRate": 0.836
+        }
+      ]
+    },
+    {
+      "policy": "LFU",
+      "capacity": 50,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetitions": 2,
+      "hitRate": {
+        "count": 2,
+        "mean": 0.5569,
+        "stddev": 9.89949493661136E-4,
+        "min": 0.5562,
+        "max": 0.5576
+      },
+      "missRate": {
+        "count": 2,
+        "mean": 0.4431,
+        "stddev": 9.89949493661136E-4,
+        "min": 0.4424,
+        "max": 0.4438
+      },
+      "evictions": {
+        "count": 2,
+        "mean": 2165.5,
+        "stddev": 4.949747468305833,
+        "min": 2162,
+        "max": 2169
+      },
+      "throughputOpsPerSec": {
+        "count": 2,
+        "mean": 3503351.452853781,
+        "stddev": 408521.43572147755,
+        "min": 3214483.17539506,
+        "max": 3792219.730312502
+      },
+      "avgNanosPerRequest": {
+        "count": 2,
+        "mean": 287.3949,
+        "stddev": 33.51276020891148,
+        "min": 263.6978,
+        "max": 311.092
+      },
+      "meanTimeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.8191999999999999,
+          "windowHitRate": 0.8191999999999999
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.8656,
+          "windowHitRate": 0.9119999999999999
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.8821333333333333,
+          "windowHitRate": 0.9152
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.8896,
+          "windowHitRate": 0.9119999999999999
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.7472,
+          "windowHitRate": 0.17759999999999998
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.6621333333333334,
+          "windowHitRate": 0.2368
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.6028571428571429,
+          "windowHitRate": 0.24719999999999998
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.5569,
+          "windowHitRate": 0.23520000000000002
+        }
+      ]
+    },
+    {
+      "policy": "FIFO",
+      "capacity": 50,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetitions": 2,
+      "hitRate": {
+        "count": 2,
+        "mean": 0.7363,
+        "stddev": 0.00777817459305203,
+        "min": 0.7308,
+        "max": 0.7418
+      },
+      "missRate": {
+        "count": 2,
+        "mean": 0.2637,
+        "stddev": 0.00777817459305203,
+        "min": 0.2582,
+        "max": 0.2692
+      },
+      "evictions": {
+        "count": 2,
+        "mean": 1268.5,
+        "stddev": 38.890872965260115,
+        "min": 1241,
+        "max": 1296
+      },
+      "throughputOpsPerSec": {
+        "count": 2,
+        "mean": 8515633.01991432,
+        "stddev": 1700675.0383029762,
+        "min": 7313074.167735594,
+        "max": 9718191.872093046
+      },
+      "avgNanosPerRequest": {
+        "count": 2,
+        "mean": 119.8206,
+        "stddev": 23.929624846202667,
+        "min": 102.8998,
+        "max": 136.7414
+      },
+      "meanTimeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.6912,
+          "windowHitRate": 0.6912
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.7183999999999999,
+          "windowHitRate": 0.7456
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.7269333333333333,
+          "windowHitRate": 0.744
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.7338,
+          "windowHitRate": 0.7544
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.73184,
+          "windowHitRate": 0.724
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.7308,
+          "windowHitRate": 0.7256
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.7368,
+          "windowHitRate": 0.7727999999999999
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.7363,
+          "windowHitRate": 0.7328
+        }
+      ]
+    },
+    {
+      "policy": "LRU",
+      "capacity": 100,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetitions": 2,
+      "hitRate": {
+        "count": 2,
+        "mean": 0.902,
+        "stddev": 2.8284271247458785E-4,
+        "min": 0.9018,
+        "max": 0.9022
+      },
+      "missRate": {
+        "count": 2,
+        "mean": 0.098,
+        "stddev": 2.828427124746173E-4,
+        "min": 0.0978,
+        "max": 0.0982
+      },
+      "evictions": {
+        "count": 2,
+        "mean": 390,
+        "stddev": 1.4142135623730951,
+        "min": 389,
+        "max": 391
+      },
+      "throughputOpsPerSec": {
+        "count": 2,
+        "mean": 1.445337312731228E7,
+        "stddev": 7825233.66828011,
+        "min": 8920097.336102132,
+        "max": 1.998664891852243E7
+      },
+      "avgNanosPerRequest": {
+        "count": 2,
+        "mean": 81.06989999999999,
+        "stddev": 43.89223922859256,
+        "min": 50.0334,
+        "max": 112.1064
+      },
+      "meanTimeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.8320000000000001,
+          "windowHitRate": 0.8320000000000001
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.8768,
+          "windowHitRate": 0.9216
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.8925333333333334,
+          "windowHitRate": 0.924
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.9006000000000001,
+          "windowHitRate": 0.9248000000000001
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.89296,
+          "windowHitRate": 0.8624
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.8962666666666668,
+          "windowHitRate": 0.9128000000000001
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.9009142857142858,
+          "windowHitRate": 0.9288000000000001
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.902,
+          "windowHitRate": 0.9096
+        }
+      ]
+    },
+    {
+      "policy": "LFU",
+      "capacity": 100,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetitions": 2,
+      "hitRate": {
+        "count": 2,
+        "mean": 0.8985000000000001,
+        "stddev": 4.242640687119603E-4,
+        "min": 0.8982,
+        "max": 0.8988
+      },
+      "missRate": {
+        "count": 2,
+        "mean": 0.1015,
+        "stddev": 4.2426406871193083E-4,
+        "min": 0.1012,
+        "max": 0.1018
+      },
+      "evictions": {
+        "count": 2,
+        "mean": 407.5,
+        "stddev": 2.1213203435596424,
+        "min": 406,
+        "max": 409
+      },
+      "throughputOpsPerSec": {
+        "count": 2,
+        "mean": 5213533.273908721,
+        "stddev": 1547621.3044473492,
+        "min": 4119199.7548252307,
+        "max": 6307866.792992213
+      },
+      "avgNanosPerRequest": {
+        "count": 2,
+        "mean": 200.6489,
+        "stddev": 59.56200834239895,
+        "min": 158.5322,
+        "max": 242.7656
+      },
+      "meanTimeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.8320000000000001,
+          "windowHitRate": 0.8320000000000001
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.8764000000000001,
+          "windowHitRate": 0.9208000000000001
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.8914666666666666,
+          "windowHitRate": 0.9216
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.8999999999999999,
+          "windowHitRate": 0.9256
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.8891199999999999,
+          "windowHitRate": 0.8455999999999999
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.8922666666666668,
+          "windowHitRate": 0.9079999999999999
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.8974857142857142,
+          "windowHitRate": 0.9288
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.8985000000000001,
+          "windowHitRate": 0.9056
+        }
+      ]
+    },
+    {
+      "policy": "FIFO",
+      "capacity": 100,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetitions": 2,
+      "hitRate": {
+        "count": 2,
+        "mean": 0.8654,
+        "stddev": 0,
+        "min": 0.8654,
+        "max": 0.8654
+      },
+      "missRate": {
+        "count": 2,
+        "mean": 0.1346,
+        "stddev": 0,
+        "min": 0.1346,
+        "max": 0.1346
+      },
+      "evictions": {
+        "count": 2,
+        "mean": 573,
+        "stddev": 0,
+        "min": 573,
+        "max": 573
+      },
+      "throughputOpsPerSec": {
+        "count": 2,
+        "mean": 1.3904315447353203E7,
+        "stddev": 7775048.181186392,
+        "min": 8406526.154384172,
+        "max": 1.9402104740322232E7
+      },
+      "avgNanosPerRequest": {
+        "count": 2,
+        "mean": 85.248,
+        "stddev": 47.6691793896224,
+        "min": 51.5408,
+        "max": 118.9552
+      },
+      "meanTimeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.8216,
+          "windowHitRate": 0.8216
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.8448,
+          "windowHitRate": 0.868
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.8504,
+          "windowHitRate": 0.8616
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.8622000000000001,
+          "windowHitRate": 0.8976
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.8624,
+          "windowHitRate": 0.8632
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.8598666666666667,
+          "windowHitRate": 0.8472
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.8629714285714286,
+          "windowHitRate": 0.8815999999999999
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.8654,
+          "windowHitRate": 0.8824000000000001
+        }
+      ]
+    }
+  ],
+  "winners": [
+    {
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "capacity": 50,
+      "bestPolicies": ["LFU"],
+      "bestMeanHitRate": 0.6115999999999999
+    },
+    {
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "capacity": 100,
+      "bestPolicies": ["LFU"],
+      "bestMeanHitRate": 0.7081
+    },
+    {
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "capacity": 50,
+      "bestPolicies": ["LRU"],
+      "bestMeanHitRate": 0.8457
+    },
+    {
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "capacity": 100,
+      "bestPolicies": ["LRU"],
+      "bestMeanHitRate": 0.902
+    }
+  ],
+  "runs": [
+    {
+      "policy": "LRU",
+      "capacity": 50,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetition": 0,
+      "seed": 42,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 2358,
+      "hits": 2642,
+      "misses": 2358,
+      "evictions": 2308,
+      "hitRate": 0.5284,
+      "missRate": 0.4716,
+      "elapsedNanos": 5919023,
+      "throughputOpsPerSec": 844734.0042436058,
+      "avgNanosPerRequest": 1183.8046,
+      "finalSize": 50,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.4896,
+          "windowHitRate": 0.4896
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.5224,
+          "windowHitRate": 0.5552
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.5354666666666666,
+          "windowHitRate": 0.5616
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.5388,
+          "windowHitRate": 0.5488
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.53504,
+          "windowHitRate": 0.52
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.5346666666666666,
+          "windowHitRate": 0.5328
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.5316571428571428,
+          "windowHitRate": 0.5136
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.5284,
+          "windowHitRate": 0.5056
+        }
+      ]
+    },
+    {
+      "policy": "LFU",
+      "capacity": 50,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetition": 0,
+      "seed": 42,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 1984,
+      "hits": 3016,
+      "misses": 1984,
+      "evictions": 1934,
+      "hitRate": 0.6032,
+      "missRate": 0.3968,
+      "elapsedNanos": 12769329,
+      "throughputOpsPerSec": 391563.25285377173,
+      "avgNanosPerRequest": 2553.8658,
+      "finalSize": 50,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.5296,
+          "windowHitRate": 0.5296
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.5664,
+          "windowHitRate": 0.6032
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.5925333333333334,
+          "windowHitRate": 0.6448
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.6008,
+          "windowHitRate": 0.6256
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.59968,
+          "windowHitRate": 0.5952
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.6016,
+          "windowHitRate": 0.6112
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.6025142857142857,
+          "windowHitRate": 0.608
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.6032,
+          "windowHitRate": 0.608
+        }
+      ]
+    },
+    {
+      "policy": "FIFO",
+      "capacity": 50,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetition": 0,
+      "seed": 42,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 2639,
+      "hits": 2361,
+      "misses": 2639,
+      "evictions": 2589,
+      "hitRate": 0.4722,
+      "missRate": 0.5278,
+      "elapsedNanos": 1650724,
+      "throughputOpsPerSec": 3028973.9532471816,
+      "avgNanosPerRequest": 330.1448,
+      "finalSize": 50,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.44,
+          "windowHitRate": 0.44
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.4664,
+          "windowHitRate": 0.4928
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.47786666666666666,
+          "windowHitRate": 0.5008
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.4828,
+          "windowHitRate": 0.4976
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.4784,
+          "windowHitRate": 0.4608
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.47813333333333335,
+          "windowHitRate": 0.4768
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.47405714285714284,
+          "windowHitRate": 0.4496
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.4722,
+          "windowHitRate": 0.4592
+        }
+      ]
+    },
+    {
+      "policy": "LRU",
+      "capacity": 100,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetition": 0,
+      "seed": 42,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 1715,
+      "hits": 3285,
+      "misses": 1715,
+      "evictions": 1615,
+      "hitRate": 0.657,
+      "missRate": 0.343,
+      "elapsedNanos": 1107426,
+      "throughputOpsPerSec": 4514974.363975562,
+      "avgNanosPerRequest": 221.4852,
+      "finalSize": 100,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.6144,
+          "windowHitRate": 0.6144
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.6472,
+          "windowHitRate": 0.68
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.6570666666666667,
+          "windowHitRate": 0.6768
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.658,
+          "windowHitRate": 0.6608
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.65632,
+          "windowHitRate": 0.6496
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.6594666666666666,
+          "windowHitRate": 0.6752
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.6571428571428571,
+          "windowHitRate": 0.6432
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.657,
+          "windowHitRate": 0.656
+        }
+      ]
+    },
+    {
+      "policy": "LFU",
+      "capacity": 100,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetition": 0,
+      "seed": 42,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 1495,
+      "hits": 3505,
+      "misses": 1495,
+      "evictions": 1395,
+      "hitRate": 0.701,
+      "missRate": 0.299,
+      "elapsedNanos": 2242870,
+      "throughputOpsPerSec": 2229286.5837074816,
+      "avgNanosPerRequest": 448.574,
+      "finalSize": 100,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.6192,
+          "windowHitRate": 0.6192
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.668,
+          "windowHitRate": 0.7168
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.6933333333333334,
+          "windowHitRate": 0.744
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.7012,
+          "windowHitRate": 0.7248
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.70048,
+          "windowHitRate": 0.6976
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.7029333333333333,
+          "windowHitRate": 0.7152
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.7024,
+          "windowHitRate": 0.6992
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.701,
+          "windowHitRate": 0.6912
+        }
+      ]
+    },
+    {
+      "policy": "FIFO",
+      "capacity": 100,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetition": 0,
+      "seed": 42,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 1955,
+      "hits": 3045,
+      "misses": 1955,
+      "evictions": 1855,
+      "hitRate": 0.609,
+      "missRate": 0.391,
+      "elapsedNanos": 901987,
+      "throughputOpsPerSec": 5543317.14315173,
+      "avgNanosPerRequest": 180.3974,
+      "finalSize": 100,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.5744,
+          "windowHitRate": 0.5744
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.604,
+          "windowHitRate": 0.6336
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.6128,
+          "windowHitRate": 0.6304
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.6136,
+          "windowHitRate": 0.616
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.61216,
+          "windowHitRate": 0.6064
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.6125333333333334,
+          "windowHitRate": 0.6144
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.6100571428571429,
+          "windowHitRate": 0.5952
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.609,
+          "windowHitRate": 0.6016
+        }
+      ]
+    },
+    {
+      "policy": "LRU",
+      "capacity": 50,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetition": 0,
+      "seed": 42,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 760,
+      "hits": 4240,
+      "misses": 760,
+      "evictions": 710,
+      "hitRate": 0.848,
+      "missRate": 0.152,
+      "elapsedNanos": 724681,
+      "throughputOpsPerSec": 6899587.5426567,
+      "avgNanosPerRequest": 144.9362,
+      "finalSize": 50,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.8048,
+          "windowHitRate": 0.8048
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.832,
+          "windowHitRate": 0.8592
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.8416,
+          "windowHitRate": 0.8608
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.8484,
+          "windowHitRate": 0.8688
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.84256,
+          "windowHitRate": 0.8192
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.8426666666666667,
+          "windowHitRate": 0.8432
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.8486857142857143,
+          "windowHitRate": 0.8848
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.848,
+          "windowHitRate": 0.8432
+        }
+      ]
+    },
+    {
+      "policy": "LFU",
+      "capacity": 50,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetition": 0,
+      "seed": 42,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 2219,
+      "hits": 2781,
+      "misses": 2219,
+      "evictions": 2169,
+      "hitRate": 0.5562,
+      "missRate": 0.4438,
+      "elapsedNanos": 1555460,
+      "throughputOpsPerSec": 3214483.17539506,
+      "avgNanosPerRequest": 311.092,
+      "finalSize": 50,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.832,
+          "windowHitRate": 0.832
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.8728,
+          "windowHitRate": 0.9136
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.8853333333333333,
+          "windowHitRate": 0.9104
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.8904,
+          "windowHitRate": 0.9056
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.74656,
+          "windowHitRate": 0.1712
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.66,
+          "windowHitRate": 0.2272
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.6004571428571429,
+          "windowHitRate": 0.2432
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.5562,
+          "windowHitRate": 0.2464
+        }
+      ]
+    },
+    {
+      "policy": "FIFO",
+      "capacity": 50,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetition": 0,
+      "seed": 42,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 1291,
+      "hits": 3709,
+      "misses": 1291,
+      "evictions": 1241,
+      "hitRate": 0.7418,
+      "missRate": 0.2582,
+      "elapsedNanos": 683707,
+      "throughputOpsPerSec": 7313074.167735594,
+      "avgNanosPerRequest": 136.7414,
+      "finalSize": 50,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.7136,
+          "windowHitRate": 0.7136
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.7272,
+          "windowHitRate": 0.7408
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.7338666666666667,
+          "windowHitRate": 0.7472
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.7376,
+          "windowHitRate": 0.7488
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.736,
+          "windowHitRate": 0.7296
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.7349333333333333,
+          "windowHitRate": 0.7296
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.7410285714285715,
+          "windowHitRate": 0.7776
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.7418,
+          "windowHitRate": 0.7472
+        }
+      ]
+    },
+    {
+      "policy": "LRU",
+      "capacity": 100,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetition": 0,
+      "seed": 42,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 489,
+      "hits": 4511,
+      "misses": 489,
+      "evictions": 389,
+      "hitRate": 0.9022,
+      "missRate": 0.0978,
+      "elapsedNanos": 560532,
+      "throughputOpsPerSec": 8920097.336102132,
+      "avgNanosPerRequest": 112.1064,
+      "finalSize": 100,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.8416,
+          "windowHitRate": 0.8416
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.8808,
+          "windowHitRate": 0.92
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.8938666666666667,
+          "windowHitRate": 0.92
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.9008,
+          "windowHitRate": 0.9216
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.89312,
+          "windowHitRate": 0.8624
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.8957333333333334,
+          "windowHitRate": 0.9088
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.9008,
+          "windowHitRate": 0.9312
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.9022,
+          "windowHitRate": 0.912
+        }
+      ]
+    },
+    {
+      "policy": "LFU",
+      "capacity": 100,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetition": 0,
+      "seed": 42,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 506,
+      "hits": 4494,
+      "misses": 506,
+      "evictions": 406,
+      "hitRate": 0.8988,
+      "missRate": 0.1012,
+      "elapsedNanos": 1213828,
+      "throughputOpsPerSec": 4119199.7548252307,
+      "avgNanosPerRequest": 242.7656,
+      "finalSize": 100,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.8416,
+          "windowHitRate": 0.8416
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.88,
+          "windowHitRate": 0.9184
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.8928,
+          "windowHitRate": 0.9184
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.8996,
+          "windowHitRate": 0.92
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.88928,
+          "windowHitRate": 0.848
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.8928,
+          "windowHitRate": 0.9104
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.8973714285714286,
+          "windowHitRate": 0.9248
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.8988,
+          "windowHitRate": 0.9088
+        }
+      ]
+    },
+    {
+      "policy": "FIFO",
+      "capacity": 100,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetition": 0,
+      "seed": 42,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 673,
+      "hits": 4327,
+      "misses": 673,
+      "evictions": 573,
+      "hitRate": 0.8654,
+      "missRate": 0.1346,
+      "elapsedNanos": 594776,
+      "throughputOpsPerSec": 8406526.154384172,
+      "avgNanosPerRequest": 118.9552,
+      "finalSize": 100,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.8416,
+          "windowHitRate": 0.8416
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.8488,
+          "windowHitRate": 0.856
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.8517333333333333,
+          "windowHitRate": 0.8576
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.862,
+          "windowHitRate": 0.8928
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.86144,
+          "windowHitRate": 0.8592
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.8586666666666667,
+          "windowHitRate": 0.8448
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.8617142857142858,
+          "windowHitRate": 0.88
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.8654,
+          "windowHitRate": 0.8912
+        }
+      ]
+    },
+    {
+      "policy": "LRU",
+      "capacity": 50,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetition": 1,
+      "seed": 43,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 2298,
+      "hits": 2702,
+      "misses": 2298,
+      "evictions": 2248,
+      "hitRate": 0.5404,
+      "missRate": 0.4596,
+      "elapsedNanos": 1980729,
+      "throughputOpsPerSec": 2524323.1153782266,
+      "avgNanosPerRequest": 396.1458,
+      "finalSize": 50,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.512,
+          "windowHitRate": 0.512
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.5328,
+          "windowHitRate": 0.5536
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.5306666666666666,
+          "windowHitRate": 0.5264
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.5276,
+          "windowHitRate": 0.5184
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.52832,
+          "windowHitRate": 0.5312
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.5386666666666666,
+          "windowHitRate": 0.5904
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.5426285714285715,
+          "windowHitRate": 0.5664
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.5404,
+          "windowHitRate": 0.5248
+        }
+      ]
+    },
+    {
+      "policy": "LFU",
+      "capacity": 50,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetition": 1,
+      "seed": 43,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 1900,
+      "hits": 3100,
+      "misses": 1900,
+      "evictions": 1850,
+      "hitRate": 0.62,
+      "missRate": 0.38,
+      "elapsedNanos": 2807415,
+      "throughputOpsPerSec": 1780997.8218396637,
+      "avgNanosPerRequest": 561.483,
+      "finalSize": 50,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.56,
+          "windowHitRate": 0.56
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.5928,
+          "windowHitRate": 0.6256
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.5994666666666667,
+          "windowHitRate": 0.6128
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.5996,
+          "windowHitRate": 0.6
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.60832,
+          "windowHitRate": 0.6432
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.6189333333333333,
+          "windowHitRate": 0.672
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.6208,
+          "windowHitRate": 0.632
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.62,
+          "windowHitRate": 0.6144
+        }
+      ]
+    },
+    {
+      "policy": "FIFO",
+      "capacity": 50,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetition": 1,
+      "seed": 43,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 2587,
+      "hits": 2413,
+      "misses": 2587,
+      "evictions": 2537,
+      "hitRate": 0.4826,
+      "missRate": 0.5174,
+      "elapsedNanos": 416018,
+      "throughputOpsPerSec": 1.2018710728862694E7,
+      "avgNanosPerRequest": 83.2036,
+      "finalSize": 50,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.456,
+          "windowHitRate": 0.456
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.4752,
+          "windowHitRate": 0.4944
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.472,
+          "windowHitRate": 0.4656
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.4684,
+          "windowHitRate": 0.4576
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.47008,
+          "windowHitRate": 0.4768
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.47973333333333334,
+          "windowHitRate": 0.528
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.4841142857142857,
+          "windowHitRate": 0.5104
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.4826,
+          "windowHitRate": 0.472
+        }
+      ]
+    },
+    {
+      "policy": "LRU",
+      "capacity": 100,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetition": 1,
+      "seed": 43,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 1644,
+      "hits": 3356,
+      "misses": 1644,
+      "evictions": 1544,
+      "hitRate": 0.6712,
+      "missRate": 0.3288,
+      "elapsedNanos": 355311,
+      "throughputOpsPerSec": 1.407217902063263E7,
+      "avgNanosPerRequest": 71.0622,
+      "finalSize": 100,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.6128,
+          "windowHitRate": 0.6128
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.656,
+          "windowHitRate": 0.6992
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.664,
+          "windowHitRate": 0.68
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.6616,
+          "windowHitRate": 0.6544
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.66432,
+          "windowHitRate": 0.6752
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.6722666666666667,
+          "windowHitRate": 0.712
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.6752,
+          "windowHitRate": 0.6928
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.6712,
+          "windowHitRate": 0.6432
+        }
+      ]
+    },
+    {
+      "policy": "LFU",
+      "capacity": 100,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetition": 1,
+      "seed": 43,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 1424,
+      "hits": 3576,
+      "misses": 1424,
+      "evictions": 1324,
+      "hitRate": 0.7152,
+      "missRate": 0.2848,
+      "elapsedNanos": 1019590,
+      "throughputOpsPerSec": 4903931.972655675,
+      "avgNanosPerRequest": 203.918,
+      "finalSize": 100,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.6272,
+          "windowHitRate": 0.6272
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.676,
+          "windowHitRate": 0.7248
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.6928,
+          "windowHitRate": 0.7264
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.6988,
+          "windowHitRate": 0.7168
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.70624,
+          "windowHitRate": 0.736
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.7144,
+          "windowHitRate": 0.7552
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.7174857142857143,
+          "windowHitRate": 0.736
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.7152,
+          "windowHitRate": 0.6992
+        }
+      ]
+    },
+    {
+      "policy": "FIFO",
+      "capacity": 100,
+      "workloadLabel": "zipfian",
+      "sweepValue": null,
+      "repetition": 1,
+      "seed": 43,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 1940,
+      "hits": 3060,
+      "misses": 1940,
+      "evictions": 1840,
+      "hitRate": 0.612,
+      "missRate": 0.388,
+      "elapsedNanos": 541986,
+      "throughputOpsPerSec": 9225330.543593377,
+      "avgNanosPerRequest": 108.3972,
+      "finalSize": 100,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.5728,
+          "windowHitRate": 0.5728
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.6056,
+          "windowHitRate": 0.6384
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.6096,
+          "windowHitRate": 0.6176
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.6056,
+          "windowHitRate": 0.5936
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.6064,
+          "windowHitRate": 0.6096
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.6133333333333333,
+          "windowHitRate": 0.648
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.6164571428571428,
+          "windowHitRate": 0.6352
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.612,
+          "windowHitRate": 0.5808
+        }
+      ]
+    },
+    {
+      "policy": "LRU",
+      "capacity": 50,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetition": 1,
+      "seed": 43,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 783,
+      "hits": 4217,
+      "misses": 783,
+      "evictions": 733,
+      "hitRate": 0.8434,
+      "missRate": 0.1566,
+      "elapsedNanos": 365979,
+      "throughputOpsPerSec": 1.3661986070239002E7,
+      "avgNanosPerRequest": 73.1958,
+      "finalSize": 50,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.7632,
+          "windowHitRate": 0.7632
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.8128,
+          "windowHitRate": 0.8624
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.8362666666666667,
+          "windowHitRate": 0.8832
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.8472,
+          "windowHitRate": 0.88
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.83936,
+          "windowHitRate": 0.808
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.8408,
+          "windowHitRate": 0.848
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.8454857142857143,
+          "windowHitRate": 0.8736
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.8434,
+          "windowHitRate": 0.8288
+        }
+      ]
+    },
+    {
+      "policy": "LFU",
+      "capacity": 50,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetition": 1,
+      "seed": 43,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 2212,
+      "hits": 2788,
+      "misses": 2212,
+      "evictions": 2162,
+      "hitRate": 0.5576,
+      "missRate": 0.4424,
+      "elapsedNanos": 1318489,
+      "throughputOpsPerSec": 3792219.730312502,
+      "avgNanosPerRequest": 263.6978,
+      "finalSize": 50,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.8064,
+          "windowHitRate": 0.8064
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.8584,
+          "windowHitRate": 0.9104
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.8789333333333333,
+          "windowHitRate": 0.92
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.8888,
+          "windowHitRate": 0.9184
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.74784,
+          "windowHitRate": 0.184
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.6642666666666667,
+          "windowHitRate": 0.2464
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.6052571428571428,
+          "windowHitRate": 0.2512
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.5576,
+          "windowHitRate": 0.224
+        }
+      ]
+    },
+    {
+      "policy": "FIFO",
+      "capacity": 50,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetition": 1,
+      "seed": 43,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 1346,
+      "hits": 3654,
+      "misses": 1346,
+      "evictions": 1296,
+      "hitRate": 0.7308,
+      "missRate": 0.2692,
+      "elapsedNanos": 514499,
+      "throughputOpsPerSec": 9718191.872093046,
+      "avgNanosPerRequest": 102.8998,
+      "finalSize": 50,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.6688,
+          "windowHitRate": 0.6688
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.7096,
+          "windowHitRate": 0.7504
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.72,
+          "windowHitRate": 0.7408
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.73,
+          "windowHitRate": 0.76
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.72768,
+          "windowHitRate": 0.7184
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.7266666666666667,
+          "windowHitRate": 0.7216
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.7325714285714285,
+          "windowHitRate": 0.768
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.7308,
+          "windowHitRate": 0.7184
+        }
+      ]
+    },
+    {
+      "policy": "LRU",
+      "capacity": 100,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetition": 1,
+      "seed": 43,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 491,
+      "hits": 4509,
+      "misses": 491,
+      "evictions": 391,
+      "hitRate": 0.9018,
+      "missRate": 0.0982,
+      "elapsedNanos": 250167,
+      "throughputOpsPerSec": 1.998664891852243E7,
+      "avgNanosPerRequest": 50.0334,
+      "finalSize": 100,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.8224,
+          "windowHitRate": 0.8224
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.8728,
+          "windowHitRate": 0.9232
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.8912,
+          "windowHitRate": 0.928
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.9004,
+          "windowHitRate": 0.928
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.8928,
+          "windowHitRate": 0.8624
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.8968,
+          "windowHitRate": 0.9168
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.9010285714285714,
+          "windowHitRate": 0.9264
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.9018,
+          "windowHitRate": 0.9072
+        }
+      ]
+    },
+    {
+      "policy": "LFU",
+      "capacity": 100,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetition": 1,
+      "seed": 43,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 509,
+      "hits": 4491,
+      "misses": 509,
+      "evictions": 409,
+      "hitRate": 0.8982,
+      "missRate": 0.1018,
+      "elapsedNanos": 792661,
+      "throughputOpsPerSec": 6307866.792992213,
+      "avgNanosPerRequest": 158.5322,
+      "finalSize": 100,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.8224,
+          "windowHitRate": 0.8224
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.8728,
+          "windowHitRate": 0.9232
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.8901333333333333,
+          "windowHitRate": 0.9248
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.9004,
+          "windowHitRate": 0.9312
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.88896,
+          "windowHitRate": 0.8432
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.8917333333333334,
+          "windowHitRate": 0.9056
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.8976,
+          "windowHitRate": 0.9328
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.8982,
+          "windowHitRate": 0.9024
+        }
+      ]
+    },
+    {
+      "policy": "FIFO",
+      "capacity": 100,
+      "workloadLabel": "hotset-shift",
+      "sweepValue": null,
+      "repetition": 1,
+      "seed": 43,
+      "requestCount": 5000,
+      "gets": 5000,
+      "puts": 673,
+      "hits": 4327,
+      "misses": 673,
+      "evictions": 573,
+      "hitRate": 0.8654,
+      "missRate": 0.1346,
+      "elapsedNanos": 257704,
+      "throughputOpsPerSec": 1.9402104740322232E7,
+      "avgNanosPerRequest": 51.5408,
+      "finalSize": 100,
+      "timeline": [
+        {
+          "requestIndex": 625,
+          "cumulativeHitRate": 0.8016,
+          "windowHitRate": 0.8016
+        },
+        {
+          "requestIndex": 1250,
+          "cumulativeHitRate": 0.8408,
+          "windowHitRate": 0.88
+        },
+        {
+          "requestIndex": 1875,
+          "cumulativeHitRate": 0.8490666666666666,
+          "windowHitRate": 0.8656
+        },
+        {
+          "requestIndex": 2500,
+          "cumulativeHitRate": 0.8624,
+          "windowHitRate": 0.9024
+        },
+        {
+          "requestIndex": 3125,
+          "cumulativeHitRate": 0.86336,
+          "windowHitRate": 0.8672
+        },
+        {
+          "requestIndex": 3750,
+          "cumulativeHitRate": 0.8610666666666666,
+          "windowHitRate": 0.8496
+        },
+        {
+          "requestIndex": 4375,
+          "cumulativeHitRate": 0.8642285714285715,
+          "windowHitRate": 0.8832
+        },
+        {
+          "requestIndex": 5000,
+          "cumulativeHitRate": 0.8654,
+          "windowHitRate": 0.8736
+        }
+      ]
+    }
+  ]
+}
