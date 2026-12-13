@@ -8,6 +8,8 @@ frontend in `ui/`.
 - Java 17+ and Maven. The backend has no third-party runtime dependencies: it uses the JDK's built-in HTTP server and its own small JSON code. JUnit 5 is used for tests only.
 - The backend has 11 Java source files in one package (`com.cachescope`).
 
+You can visit the full implementation here: [https://cachescope-gv6t.onrender.com/](https://cachescope-gv6t.onrender.com/)
+
 ## Project structure
 
 ```text
