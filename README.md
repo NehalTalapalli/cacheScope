@@ -2,11 +2,23 @@
 
 A cache eviction policy simulator. It compares **LRU**, **LFU** and **FIFO** on reproducible,
 configurable workloads and reports hit rates, evictions, timing, the spread across
-repetitions and hit rate over time.
+repetitions and hit rate over time. CacheScope includes a Java 17 backend and a React + Vite
+frontend in `ui/`.
 
-- Java 17+ and Maven. **No runtime dependencies**: it uses the JDK's built-in HTTP server and its own small JSON code. JUnit 5 is used for tests only.
-- 11 source files in one package (`com.cachescope`).
-- The UI is built separately. Whoever builds it should read **[INTEGRATION.md](INTEGRATION.md)**.
+- Java 17+ and Maven. The backend has no third-party runtime dependencies: it uses the JDK's built-in HTTP server and its own small JSON code. JUnit 5 is used for tests only.
+- The backend has 11 Java source files in one package (`com.cachescope`).
+
+## Project structure
+
+```text
+.
+├── pom.xml
+├── Dockerfile
+├── src/
+│   ├── main/java/com/cachescope/
+│   └── test/java/com/cachescope/
+└── ui/                         # React + Vite frontend
+```
 
 ## Build
 
@@ -14,6 +26,43 @@ repetitions and hit rate over time.
 mvn clean package                              # compiles, runs the tests, builds target/cachescope-1.0.0.jar
 java -jar target/cachescope-1.0.0.jar demo     # compare all policies on every workload type
 ```
+
+## Running locally (full stack)
+
+Run the backend and frontend in separate terminals from the repository root.
+
+**Terminal 1 — Java API server**
+
+```bash
+mvn clean package
+java -jar target/cachescope-1.0.0.jar serve --port 8080
+```
+
+**Terminal 2 — Vite frontend**
+
+```bash
+cd ui
+npm install
+npm run dev
+```
+
+Open the Vite URL printed in the terminal (by default, `http://localhost:5173`). The frontend's
+API client in `ui/src/services/api.js` defaults to `http://127.0.0.1:8080/api`. Override it by
+setting `VITE_API_BASE_URL` in the environment or in `ui/.env` before starting Vite.
+
+## Docker & deployment
+
+The multi-stage `Dockerfile` builds the React frontend with Node and `VITE_API_BASE_URL=/api`,
+builds the Java 17 JAR, then copies the frontend's `ui/dist` output to `./static` in the Java
+runtime image. The server serves the frontend (including SPA routes) from that directory alongside
+the `/api` endpoints. The container launches `serve --host 0.0.0.0 --port ${PORT:-8080}`.
+
+```bash
+docker build -t cachescope .
+docker run -p 8080:8080 cachescope
+```
+
+Then open `http://localhost:8080`.
 
 ## Testing without a UI
 
@@ -83,7 +132,8 @@ On `RANDOM` all three are about equal, near capacity ÷ keySpaceSize.
 | `WorkloadGenerator.java` | 5 patterns (RANDOM, RECENCY_BIASED, ZIPFIAN with a precomputed CDF, HOTSET_SHIFT, LOOP), with a seeded `SplittableRandom` and a `Config` record plus builder |
 | `Benchmark.java` | Input (`Request`), the runner, and output records (`Report`, `Aggregate`, `Run`, …) |
 | `Json.java` | Minimal parser and writer. It writes any record automatically, so the JSON always matches the Java types. |
-| `Main.java` | Command line, plus the HTTP server with background jobs |
+| `Main.java` | Command line, HTTP server with background jobs, and static SPA serving from `./static` |
+| `ui/` | React + Vite frontend, including the API client and visualization components |
 
 **Benchmark method:** each repetition's workload is generated once and shared by every policy and
 capacity, so the comparison is fair. Repetition *r* uses seed `seed + r`, which gives the spread
@@ -95,5 +145,4 @@ on the request loop only and is noisy, so compare means over 3+ repetitions.
 - `LinkedHashMap` and `LinkedHashSet` are a HashMap/HashSet plus a doubly linked list, the structure the spec asks for. Using the JDK's versions instead of writing one by hand keeps the code short; behaviour and O(1) cost are unchanged.
 - LRU treats `put` on an existing key as a use, so the key moves to most recent. LFU and FIFO change only the value, as the spec says.
 - `HOTSET_SHIFT` uses one extra setting not in the spec, `hotSetProbability` (default 0.9).
-- The server binds to `127.0.0.1` (this machine only), has no login, and allows requests from any origin (CORS `*`), because it's meant as a local backend for the UI. Jobs live in memory and run one at a time.
-- Tests were run in the build environment with a JUnit stand-in (all 34 pass), because Maven couldn't download packages there. The CLI and HTTP API were also run end to end. **Run `mvn clean test` once on a normal machine.**
+- The `serve` command binds to `127.0.0.1` by default; Docker overrides this to `0.0.0.0` so the container can receive external connections. The server has no login and allows requests from any origin (CORS `*`). Jobs live in memory and run one at a time.
