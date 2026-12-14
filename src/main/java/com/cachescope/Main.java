@@ -265,47 +265,6 @@ public final class Main {
             send(ex, status, body, pretty);
         }
 
-        private static boolean serveStatic(HttpExchange ex, String rawPath) throws IOException {
-            Path staticDir = Path.of("static");
-            if (!Files.exists(staticDir) || !Files.isDirectory(staticDir)) return false;
-
-            String relativePath = rawPath;
-            while (relativePath.startsWith("/")) relativePath = relativePath.substring(1);
-            if (relativePath.isEmpty()) relativePath = "index.html";
-
-            Path staticRoot = staticDir.toAbsolutePath().normalize();
-            Path target = staticRoot.resolve(relativePath).normalize();
-            if (!target.startsWith(staticRoot) || !Files.isRegularFile(target)) {
-                target = staticRoot.resolve("index.html");
-                if (!Files.isRegularFile(target)) return false;
-            }
-
-            byte[] bytes = Files.readAllBytes(target);
-            String fileName = target.getFileName().toString();
-            int extensionStart = fileName.lastIndexOf('.');
-            String extension = extensionStart < 0 ? "" : fileName.substring(extensionStart).toLowerCase(Locale.ROOT);
-            String contentType = switch (extension) {
-                case ".html" -> "text/html";
-                case ".js", ".mjs" -> "application/javascript";
-                case ".css" -> "text/css";
-                case ".svg" -> "image/svg+xml";
-                case ".png" -> "image/png";
-                case ".jpg", ".jpeg" -> "image/jpeg";
-                case ".ico" -> "image/x-icon";
-                case ".json" -> "application/json";
-                case ".woff" -> "font/woff";
-                case ".woff2" -> "font/woff2";
-                default -> "application/octet-stream";
-            };
-
-            ex.getResponseHeaders().set("Content-Type", contentType);
-            ex.sendResponseHeaders(200, bytes.length);
-            try (ex; OutputStream out = ex.getResponseBody()) {
-                out.write(bytes);
-            }
-            return true;
-        }
-
         private void runJob(Job job) {
             if (job.cancel.get()) {
                 job.status = "CANCELLED";
