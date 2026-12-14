@@ -252,6 +252,11 @@ public final class Main {
                         body = error("method " + method + " not allowed here");
                     }
                 } else {
+                    String path = ex.getRequestURI().getPath();
+                    if (ex.getRequestMethod().equals("GET") && !path.startsWith("/api/")
+                            && serveStatic(ex, path)) {
+                        return;
+                    }
                     status = 404;
                     body = error("not found: " + route);
                 }
@@ -385,46 +390,6 @@ public final class Main {
             Thread t = new Thread(r, name);
             t.setDaemon(true);
             return t;
-        }
-
-        private static boolean serveStatic(HttpExchange ex, String rawPath) throws IOException {
-            Path staticDir = Path.of("static");
-            if (!Files.isDirectory(staticDir)) return false;
-
-            String rel = rawPath.replaceFirst("^/+", "");
-            if (rel.isEmpty()) rel = "index.html";
-
-            Path base = staticDir.toAbsolutePath().normalize();
-            Path target = base.resolve(rel).normalize();
-            if (!target.startsWith(base) || !Files.isRegularFile(target)) {
-                target = base.resolve("index.html");
-            }
-            if (!Files.isRegularFile(target)) return false;
-
-            byte[] bytes = Files.readAllBytes(target);
-            try (ex) {
-                ex.getResponseHeaders().set("Content-Type", contentType(target.toString()));
-                ex.sendResponseHeaders(200, bytes.length);
-                try (OutputStream out = ex.getResponseBody()) {
-                    out.write(bytes);
-                }
-            }
-            return true;
-        }
-
-        private static String contentType(String path) {
-            String extensionPath = path.toLowerCase(Locale.ROOT);
-            if (extensionPath.endsWith(".html")) return "text/html; charset=utf-8";
-            if (extensionPath.endsWith(".js") || extensionPath.endsWith(".mjs")) return "application/javascript; charset=utf-8";
-            if (extensionPath.endsWith(".css")) return "text/css; charset=utf-8";
-            if (extensionPath.endsWith(".svg")) return "image/svg+xml";
-            if (extensionPath.endsWith(".png")) return "image/png";
-            if (extensionPath.endsWith(".jpg") || extensionPath.endsWith(".jpeg")) return "image/jpeg";
-            if (extensionPath.endsWith(".ico")) return "image/x-icon";
-            if (extensionPath.endsWith(".json")) return "application/json; charset=utf-8";
-            if (extensionPath.endsWith(".woff")) return "font/woff";
-            if (extensionPath.endsWith(".woff2")) return "font/woff2";
-            return "application/octet-stream";
         }
     }
 }
