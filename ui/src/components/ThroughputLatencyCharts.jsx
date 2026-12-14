@@ -15,7 +15,7 @@ import { formatNanos, formatOpsPerSec } from '../utils/formatters';
 import ChartTooltip from './ChartTooltip';
 
 /**
- * 4 & 5. Throughput Comparison & Latency Comparison
+ * 4 & 5. Retrieval Throughput & Access Latency Comparison
  * Clearly labeled as machine-dependent measurements per INTEGRATION.md.
  */
 export default function ThroughputLatencyCharts({ report, selectedCapacity }) {
@@ -38,18 +38,18 @@ export default function ThroughputLatencyCharts({ report, selectedCapacity }) {
   return (
     <>
       <div className="chart-card">
-        <h3 className="card-title">Throughput Comparison (Capacity {selectedCapacity})</h3>
+        <h3 className="card-title">Retrieval Throughput (Capacity {selectedCapacity})</h3>
         <p className="card-subtitle">
-          Average operations per second (higher is faster).
+          Average study cache operations per second (higher is faster).
         </p>
 
         <div className="chart-container">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={throughputData} margin={{ top: 12, right: 16, left: 8, bottom: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#24324a" />
-              <XAxis dataKey="workloadLabel" stroke="#94a3b8" tick={{ fontSize: 12 }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#1e2a3b" />
+              <XAxis dataKey="workloadLabel" stroke="#95a5bd" tick={{ fontSize: 12 }} />
               <YAxis
-                stroke="#94a3b8"
+                stroke="#95a5bd"
                 tick={{ fontSize: 11 }}
                 tickFormatter={(v) =>
                   v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M` : `${Math.round(v / 1_000)}K`
@@ -70,7 +70,7 @@ export default function ThroughputLatencyCharts({ report, selectedCapacity }) {
                   key={policy}
                   dataKey={policy}
                   name={policy}
-                  fill={POLICY_COLORS[policy] || '#38bdf8'}
+                  fill={POLICY_COLORS[policy] || '#22d3ee'}
                   radius={[4, 4, 0, 0]}
                 />
               ))}
@@ -81,18 +81,18 @@ export default function ThroughputLatencyCharts({ report, selectedCapacity }) {
       </div>
 
       <div className="chart-card">
-        <h3 className="card-title">Latency Comparison (Capacity {selectedCapacity})</h3>
+        <h3 className="card-title">Access Latency (Capacity {selectedCapacity})</h3>
         <p className="card-subtitle">
-          Average nanoseconds per request (lower is faster).
+          Average nanoseconds per study cache lookup (lower is faster).
         </p>
 
         <div className="chart-container">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={latencyData} margin={{ top: 12, right: 16, left: 6, bottom: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#24324a" />
-              <XAxis dataKey="workloadLabel" stroke="#94a3b8" tick={{ fontSize: 12 }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#1e2a3b" />
+              <XAxis dataKey="workloadLabel" stroke="#95a5bd" tick={{ fontSize: 12 }} />
               <YAxis
-                stroke="#94a3b8"
+                stroke="#95a5bd"
                 tick={{ fontSize: 12 }}
                 tickFormatter={(v) => `${Math.round(v)} ns`}
               />
@@ -111,7 +111,7 @@ export default function ThroughputLatencyCharts({ report, selectedCapacity }) {
                   key={policy}
                   dataKey={policy}
                   name={policy}
-                  fill={POLICY_COLORS[policy] || '#38bdf8'}
+                  fill={POLICY_COLORS[policy] || '#22d3ee'}
                   radius={[4, 4, 0, 0]}
                 />
               ))}
@@ -123,4 +123,3 @@ export default function ThroughputLatencyCharts({ report, selectedCapacity }) {
     </>
   );
 }
-

@@ -11,10 +11,10 @@ import TopKeysChart from './TopKeysChart';
 import RunDetailsModal from './RunDetailsModal';
 
 /**
- * Main Benchmark Results & Visualizations module:
- * - Shows report metadata labels (workload, capacity, policy, repetitions)
- * - Offers JSON download, Rerun Benchmark, Load into Form, and View Raw Details
- * - Provides capacity & workload selectors for all 8 required visualizations
+ * Main Radiology Cache Performance Analytics module:
+ * - Shows report metadata labels (study workload, capacity, policy, repetitions)
+ * - Offers JSON download, Rerun Benchmark, Load Config into Form, and View Run Details
+ * - Provides capacity & study workload selectors for all visualizations
  */
 export default function ResultsSection({
   report,
@@ -64,11 +64,11 @@ export default function ResultsSection({
       <div className="card-header">
         <div>
           <h2 id="results-heading" className="card-title">
-            Benchmark Results &amp; Visualizations
+            Cache Performance Analytics
           </h2>
           <p className="card-subtitle">
-            Policies: <strong>{policies.join(', ')}</strong> · Capacities:{' '}
-            <strong>{capacities.join(', ')}</strong> · Workloads:{' '}
+            Policies: <strong>{policies.join(', ')}</strong> · Cached Capacities:{' '}
+            <strong>{capacities.join(', ')}</strong> · Study Workloads:{' '}
             <strong>{workloads.map((w) => w.label).join(', ')}</strong> · Repetitions:{' '}
             <strong>{report.request?.repetitions ?? 1}</strong> · Duration:{' '}
             <strong>{formatDurationMs(report.durationMillis)}</strong>
@@ -113,8 +113,8 @@ export default function ResultsSection({
       {isSampleMode && (
         <div className="banner warning" style={{ marginBottom: 16 }}>
           <span>
-            <strong>Sample / Mock Data Notice:</strong> You are currently viewing{' '}
-            <code>examples/sample-report.json</code>, not a live run from your backend.
+            <strong>Sample Simulation Notice:</strong> You are currently inspecting bundled sample
+            report data, not a live run from your Java simulator backend.
           </span>
         </div>
       )}
@@ -122,17 +122,20 @@ export default function ResultsSection({
       {overview?.hasNoGets && (
         <div className="banner info" style={{ marginBottom: 16 }}>
           <span>
-            <strong>Write-only workload (readRatio = 0):</strong> There were 0 GET requests, so hit
-            rate is 0% (no cache lookups occurred). Check Evictions and Throughput below.
+            <strong>Archive ingestion only (readRatio = 0):</strong> There were 0 study retrieval
+            (GET) requests, so hit rate is 0% (no cache lookups occurred). Check Study Cache
+            Evictions and Retrieval Throughput below.
           </span>
         </div>
       )}
 
-      {/* Filter Controls for Charts */}
+      {/* Filter Controls for Diagnostic Charts */}
       <div className="controls-bar">
         <div className="controls-group">
-          <div className="field" style={{ minWidth: 160 }}>
-            <label htmlFor="chart-capacity-select">Capacity for Comparison Charts</label>
+          <div className="field" style={{ minWidth: 185 }}>
+            <label htmlFor="chart-capacity-select">
+              Cached Study Capacity (Comparison)
+            </label>
             <select
               id="chart-capacity-select"
               value={selectedCapacity}
@@ -140,15 +143,15 @@ export default function ResultsSection({
             >
               {capacities.map((c) => (
                 <option key={c} value={c}>
-                  Capacity {c}
+                  Capacity {c} studies
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="field" style={{ minWidth: 220 }}>
+          <div className="field" style={{ minWidth: 240 }}>
             <label htmlFor="chart-workload-select">
-              Workload for Capacity Curve, Timeline &amp; Top Keys
+              Study Workload (Capacity Curve, Adaptation &amp; Top Studies)
             </label>
             <select
               id="chart-workload-select"

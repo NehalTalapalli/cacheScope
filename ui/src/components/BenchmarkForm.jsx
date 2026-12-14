@@ -1,7 +1,101 @@
 import React, { useEffect, useState } from 'react';
 import { validateRequest } from '../services/api';
-import { POLICY_DESCRIPTIONS } from '../utils/constants';
 import { formatNumber } from '../utils/formatters';
+
+const RADIOLOGY_POLICY_DESCRIPTIONS = {
+  LRU: 'Least Recently Used — keeps recently opened patient scans and follow-up studies in workstation cache.',
+  LFU: 'Least Frequently Used — retains high-frequency triage and reference studies (ties broken by LRU).',
+  FIFO: 'First In, First Out — evicts the oldest cached study regardless of recent radiologist revisits.',
+};
+
+const RADIOLOGY_SCENARIO_PRESETS = [
+  {
+    id: 'er-ct-triage',
+    buttonLabel: '+ ER CT Triage (ZIPFIAN)',
+    modality: 'CT',
+    modalityClass: 'ct',
+    label: 'er-ct-triage',
+    config: {
+      type: 'ZIPFIAN',
+      requestCount: 5000,
+      keySpaceSize: 500,
+      keyPrefix: 'CT_STUDY_',
+      zipfExponent: 1.0,
+    },
+  },
+  {
+    id: 'repeated-study-review',
+    buttonLabel: '+ Repeated Study Review (RECENCY_BIASED)',
+    modality: 'MRI',
+    modalityClass: 'mri',
+    label: 'repeated-study-review',
+    config: {
+      type: 'RECENCY_BIASED',
+      requestCount: 5000,
+      keySpaceSize: 500,
+      keyPrefix: 'MRI_STUDY_',
+      recencyBias: 0.85,
+      recencyWindowSize: 25,
+    },
+  },
+  {
+    id: 'er-to-oncology-shift',
+    buttonLabel: '+ Dept Shift: ER → Oncology (HOTSET_SHIFT)',
+    modality: 'CT / MRI',
+    modalityClass: 'mri',
+    label: 'er-to-oncology-shift',
+    config: {
+      type: 'HOTSET_SHIFT',
+      requestCount: 5000,
+      keySpaceSize: 500,
+      keyPrefix: 'ONC_STUDY_',
+      phaseCount: 3,
+      hotSetSize: 35,
+      hotSetProbability: 0.9,
+    },
+  },
+  {
+    id: 'pacs-archive-loop',
+    buttonLabel: '+ PACS Archive Loop (LOOP)',
+    modality: 'X-Ray',
+    modalityClass: 'xray',
+    label: 'pacs-archive-loop',
+    config: {
+      type: 'LOOP',
+      requestCount: 5000,
+      keySpaceSize: 250,
+      keyPrefix: 'XRAY_STUDY_',
+      scanStep: 1,
+    },
+  },
+  {
+    id: 'multi-modality-baseline',
+    buttonLabel: '+ Multi-Modality Baseline (RANDOM)',
+    modality: 'CT / MRI / X-Ray',
+    modalityClass: 'ct',
+    label: 'multi-modality-baseline',
+    config: {
+      type: 'RANDOM',
+      requestCount: 5000,
+      keySpaceSize: 500,
+      keyPrefix: 'RAD_STUDY_',
+    },
+  },
+];
+
+function inferModalityBadge(label = '', keyPrefix = '') {
+  const token = `${label} ${keyPrefix}`.toUpperCase();
+  if (token.includes('MRI') || token.includes('ONC') || token.includes('NEURO')) {
+    return { text: 'MRI', cls: 'mri' };
+  }
+  if (token.includes('XRAY') || token.includes('XR')) {
+    return { text: 'X-Ray', cls: 'xray' };
+  }
+  if (token.includes('CT')) {
+    return { text: 'CT', cls: 'ct' };
+  }
+  return { text: 'Synthetic', cls: 'xray' };
+}
 
 /**
  * Converts form state into the exact Benchmark.Request JSON expected by the Java API.
@@ -81,7 +175,7 @@ function checkLocalNumberParsing(formState, sweepState) {
     .filter(Boolean);
 
   if (capTokens.length === 0) {
-    return 'Please enter at least one cache capacity (e.g. 50, 100, 200).';
+    return 'Please enter at least one cached study capacity (e.g. 50, 100, 200).';
   }
   for (const token of capTokens) {
     const num = Number(token);
@@ -109,8 +203,9 @@ function checkLocalNumberParsing(formState, sweepState) {
 }
 
 /**
- * Benchmark Configuration Form:
+ * Clinical Workload & Benchmark Configuration Form:
  * - Driven by GET /api/options (policies, workloadTypes, workloadDefaults, limits)
+ * - Offers synthetic CT, MRI, and X-ray scenario presets mapped to supported backend workload types
  * - Shows workload-specific fields only for the active workload type
  * - Validates live against POST /api/validate and displays backend errors verbatim
  */
@@ -210,8 +305,32 @@ export default function BenchmarkForm({
     setFormState((prev) => {
       const nextNum = prev.workloads.length + 1;
       const newWorkload = {
-        label: `workload-${nextNum}`,
-        config: { ...defaults },
+        label: `rad-study-stream-${nextNum}`,
+        config: {
+          ...defaults,
+          keyPrefix: 'RAD_STUDY_',
+        },
+      };
+      return { ...prev, workloads: [...prev.workloads, newWorkload] };
+    });
+  }
+
+  function addPresetWorkload(preset) {
+    setFormState((prev) => {
+      const existingLabels = new Set(prev.workloads.map((w) => w.label));
+      let nextLabel = preset.label;
+      let suffix = 2;
+      while (existingLabels.has(nextLabel)) {
+        nextLabel = `${preset.label}-${suffix}`;
+        suffix += 1;
+      }
+
+      const newWorkload = {
+        label: nextLabel,
+        config: {
+          ...defaults,
+          ...preset.config,
+        },
       };
       return { ...prev, workloads: [...prev.workloads, newWorkload] };
     });
@@ -260,10 +379,11 @@ export default function BenchmarkForm({
       <div className="card-header">
         <div>
           <h2 id="config-heading" className="card-title">
-            Benchmark Configuration
+            Clinical Workload &amp; Benchmark Configuration
           </h2>
           <p className="card-subtitle">
-            Configure policies, cache capacities, workloads, and optional parameter sweeps.
+            Configure cache eviction policies, cached study capacities, synthetic CT/MRI/X-ray
+            retrieval streams, and optional parameter sweeps.
           </p>
         </div>
         <button
@@ -272,20 +392,20 @@ export default function BenchmarkForm({
           onClick={onResetExample}
           disabled={isRunning}
         >
-          Reset to Example Preset
+          Reset to Default Preset
         </button>
       </div>
 
-      {/* 1. Cache Policies & Capacities */}
+      {/* 1. Cache Policies & Cached Study Capacities */}
       <div className="form-grid">
         <div className="field">
-          <label>Cache Policies</label>
+          <label>Cache Eviction Policies</label>
           <div className="checkbox-row">
             {options.policies.map((policy) => (
               <label
                 key={policy}
                 className="check-pill"
-                title={POLICY_DESCRIPTIONS[policy] || policy}
+                title={RADIOLOGY_POLICY_DESCRIPTIONS[policy] || policy}
               >
                 <input
                   type="checkbox"
@@ -297,11 +417,13 @@ export default function BenchmarkForm({
               </label>
             ))}
           </div>
-          <span className="field-hint">Select one or more policies to compare.</span>
+          <span className="field-hint">
+            Select one or more replacement policies to benchmark on identical study streams.
+          </span>
         </div>
 
         <div className="field">
-          <label htmlFor="capacities-input">Cache Capacities (comma-separated)</label>
+          <label htmlFor="capacities-input">Cached Study Capacity (comma-separated)</label>
           <input
             id="capacities-input"
             type="text"
@@ -313,21 +435,22 @@ export default function BenchmarkForm({
             disabled={isRunning}
           />
           <span className="field-hint">
-            Number of product entries each cache can hold (e.g. 50, 100, 200).
+            Number of synthetic patient study entries held in fast workstation cache (e.g. 50, 100, 200).
           </span>
         </div>
       </div>
 
       <hr className="divider" />
 
-      {/* 2. Workloads List */}
-      <div className="workload-card-header" style={{ marginBottom: 4 }}>
+      {/* 2. Clinical Study Workloads List */}
+      <div className="workload-card-header" style={{ marginBottom: 6 }}>
         <div>
           <h3 className="card-title" style={{ fontSize: '0.96rem' }}>
-            Workloads ({formState.workloads.length})
+            Synthetic Study Retrieval Workloads ({formState.workloads.length})
           </h3>
           <p className="card-subtitle" style={{ marginTop: 2 }}>
-            Each repetition generates the workload once and runs every policy on the exact same requests.
+            Each repetition generates the retrieval stream once and evaluates every policy on the
+            exact same sequence of patient study lookups.
           </p>
         </div>
         <button
@@ -336,16 +459,52 @@ export default function BenchmarkForm({
           onClick={addWorkload}
           disabled={isRunning}
         >
-          + Add Workload
+          + Add Custom Workload
         </button>
+      </div>
+
+      {/* Clinical Scenario Presets */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          flexWrap: 'wrap',
+          marginBottom: 10,
+          padding: '10px 12px',
+          borderRadius: 6,
+          background: 'var(--bg-input)',
+          border: '1px solid var(--border)',
+        }}
+      >
+        <span className="field-hint" style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>
+          Clinical Scenario Presets:
+        </span>
+        {RADIOLOGY_SCENARIO_PRESETS.map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            className="btn btn-sm"
+            onClick={() => addPresetWorkload(preset)}
+            disabled={isRunning}
+            title={`Append ${preset.label} (${preset.config.type}) using ${preset.modality} study keys`}
+          >
+            <span className={`modality-badge ${preset.modalityClass}`}>{preset.modality}</span>
+            <span>{preset.buttonLabel}</span>
+          </button>
+        ))}
       </div>
 
       {formState.workloads.map((w, index) => {
         const cfg = w.config;
+        const badge = inferModalityBadge(w.label, cfg.keyPrefix);
         return (
           <div key={index} className="workload-card">
             <div className="workload-card-header">
-              <strong style={{ fontSize: '0.9rem' }}>Workload #{index + 1}</strong>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <strong style={{ fontSize: '0.9rem' }}>Study Workload #{index + 1}</strong>
+                <span className={`modality-badge ${badge.cls}`}>{badge.text}</span>
+              </div>
               {formState.workloads.length > 1 && (
                 <button
                   type="button"
@@ -360,7 +519,7 @@ export default function BenchmarkForm({
 
             <div className="form-grid">
               <div className="field">
-                <label htmlFor={`wl-label-${index}`}>Workload Label</label>
+                <label htmlFor={`wl-label-${index}`}>Study Stream Label</label>
                 <input
                   id={`wl-label-${index}`}
                   type="text"
@@ -371,7 +530,7 @@ export default function BenchmarkForm({
               </div>
 
               <div className="field">
-                <label htmlFor={`wl-type-${index}`}>Workload Type</label>
+                <label htmlFor={`wl-type-${index}`}>Retrieval Pattern (Workload Type)</label>
                 <select
                   id={`wl-type-${index}`}
                   value={cfg.type}
@@ -387,7 +546,7 @@ export default function BenchmarkForm({
               </div>
 
               <div className="field">
-                <label htmlFor={`wl-req-${index}`}>Request Count</label>
+                <label htmlFor={`wl-req-${index}`}>Image Retrieval Requests</label>
                 <input
                   id={`wl-req-${index}`}
                   type="number"
@@ -402,7 +561,7 @@ export default function BenchmarkForm({
               </div>
 
               <div className="field">
-                <label htmlFor={`wl-keys-${index}`}>Key Space Size</label>
+                <label htmlFor={`wl-keys-${index}`}>Unique Synthetic Studies</label>
                 <input
                   id={`wl-keys-${index}`}
                   type="number"
@@ -416,7 +575,7 @@ export default function BenchmarkForm({
               </div>
 
               <div className="field">
-                <label htmlFor={`wl-seed-${index}`}>Random Seed</label>
+                <label htmlFor={`wl-seed-${index}`}>Simulation Seed</label>
                 <input
                   id={`wl-seed-${index}`}
                   type="number"
@@ -427,7 +586,7 @@ export default function BenchmarkForm({
               </div>
 
               <div className="field">
-                <label htmlFor={`wl-prefix-${index}`}>Key Prefix</label>
+                <label htmlFor={`wl-prefix-${index}`}>Study Key Prefix</label>
                 <input
                   id={`wl-prefix-${index}`}
                   type="text"
@@ -435,12 +594,14 @@ export default function BenchmarkForm({
                   onChange={(e) =>
                     updateWorkloadConfig(index, 'keyPrefix', e.target.value)
                   }
+                  placeholder="CT_STUDY_"
                   disabled={isRunning}
                 />
+                <span className="field-hint">e.g. CT_STUDY_, MRI_STUDY_, XRAY_STUDY_</span>
               </div>
 
               <div className="field">
-                <label htmlFor={`wl-read-${index}`}>Read Ratio (0–1)</label>
+                <label htmlFor={`wl-read-${index}`}>Study Retrieval Ratio (0–1)</label>
                 <input
                   id={`wl-read-${index}`}
                   type="number"
@@ -453,10 +614,11 @@ export default function BenchmarkForm({
                   }
                   disabled={isRunning}
                 />
+                <span className="field-hint">1.0 = read-only study viewing; &lt; 1.0 adds archive writes.</span>
               </div>
 
               <div className="field">
-                <label htmlFor={`wl-upd-${index}`}>Update Existing Ratio (0–1)</label>
+                <label htmlFor={`wl-upd-${index}`}>Study Update Ratio (0–1)</label>
                 <input
                   id={`wl-upd-${index}`}
                   type="number"
@@ -469,13 +631,14 @@ export default function BenchmarkForm({
                   }
                   disabled={isRunning}
                 />
+                <span className="field-hint">Probability that a write updates an existing cached study.</span>
               </div>
 
               {/* Workload-specific fields shown ONLY for the active workload type */}
               {cfg.type === 'RECENCY_BIASED' && (
                 <>
                   <div className="field">
-                    <label htmlFor={`wl-rbias-${index}`}>Recency Bias (0–1)</label>
+                    <label htmlFor={`wl-rbias-${index}`}>Repeat Study Bias (0–1)</label>
                     <input
                       id={`wl-rbias-${index}`}
                       type="number"
@@ -488,9 +651,10 @@ export default function BenchmarkForm({
                       }
                       disabled={isRunning}
                     />
+                    <span className="field-hint">Likelihood of revisiting a recently opened scan.</span>
                   </div>
                   <div className="field">
-                    <label htmlFor={`wl-rwin-${index}`}>Recency Window Size</label>
+                    <label htmlFor={`wl-rwin-${index}`}>Recent Study Window Size</label>
                     <input
                       id={`wl-rwin-${index}`}
                       type="number"
@@ -507,7 +671,7 @@ export default function BenchmarkForm({
 
               {cfg.type === 'ZIPFIAN' && (
                 <div className="field">
-                  <label htmlFor={`wl-zipf-${index}`}>Zipf Exponent (&gt; 0)</label>
+                  <label htmlFor={`wl-zipf-${index}`}>Zipf Access Skew Exponent (&gt; 0)</label>
                   <input
                     id={`wl-zipf-${index}`}
                     type="number"
@@ -519,14 +683,16 @@ export default function BenchmarkForm({
                     }
                     disabled={isRunning}
                   />
-                  <span className="field-hint">Higher skew = fewer keys get more hits.</span>
+                  <span className="field-hint">
+                    Higher skew concentrates requests on high-priority triage studies.
+                  </span>
                 </div>
               )}
 
               {cfg.type === 'HOTSET_SHIFT' && (
                 <>
                   <div className="field">
-                    <label htmlFor={`wl-phases-${index}`}>Phase Count</label>
+                    <label htmlFor={`wl-phases-${index}`}>Department Shift Phases</label>
                     <input
                       id={`wl-phases-${index}`}
                       type="number"
@@ -539,7 +705,7 @@ export default function BenchmarkForm({
                     />
                   </div>
                   <div className="field">
-                    <label htmlFor={`wl-hotsize-${index}`}>Hot Set Size</label>
+                    <label htmlFor={`wl-hotsize-${index}`}>Active Department Hot-Set Size</label>
                     <input
                       id={`wl-hotsize-${index}`}
                       type="number"
@@ -552,7 +718,7 @@ export default function BenchmarkForm({
                     />
                   </div>
                   <div className="field">
-                    <label htmlFor={`wl-hotprob-${index}`}>Hot Set Probability (0–1)</label>
+                    <label htmlFor={`wl-hotprob-${index}`}>Hot-Set Study Probability (0–1)</label>
                     <input
                       id={`wl-hotprob-${index}`}
                       type="number"
@@ -571,7 +737,7 @@ export default function BenchmarkForm({
 
               {cfg.type === 'LOOP' && (
                 <div className="field">
-                  <label htmlFor={`wl-step-${index}`}>Scan Step</label>
+                  <label htmlFor={`wl-step-${index}`}>Archive Scan Step</label>
                   <input
                     id={`wl-step-${index}`}
                     type="number"
@@ -608,7 +774,7 @@ export default function BenchmarkForm({
             }
             disabled={isRunning}
           />
-          <span className="field-hint">Use 3+ repetitions for standard deviation.</span>
+          <span className="field-hint">Use 3+ repetitions for standard deviation across seeds.</span>
         </div>
 
         <div className="field">
@@ -626,12 +792,12 @@ export default function BenchmarkForm({
             }
             disabled={isRunning}
           />
-          <span className="field-hint">0 disables adaptation timeline points.</span>
+          <span className="field-hint">0 disables hit-rate adaptation timeline sampling.</span>
         </div>
 
         <div className="field">
           <label htmlFor="topkeys-input">
-            Top Keys (0–{limits.maxTopKeys || 1000})
+            Top Accessed Studies (0–{limits.maxTopKeys || 1000})
           </label>
           <input
             id="topkeys-input"
@@ -644,11 +810,11 @@ export default function BenchmarkForm({
             }
             disabled={isRunning}
           />
-          <span className="field-hint">Most frequently requested product keys.</span>
+          <span className="field-hint">Most frequently retrieved synthetic patient study keys.</span>
         </div>
 
         <div className="field">
-          <label>Read-Through Cache</label>
+          <label>Read-Through PACS Cache</label>
           <label className="check-pill" style={{ width: 'fit-content' }}>
             <input
               type="checkbox"
@@ -658,7 +824,7 @@ export default function BenchmarkForm({
               }
               disabled={isRunning}
             />
-            <span>Populate cache on GET miss</span>
+            <span>Cache study on retrieval miss</span>
           </label>
         </div>
       </div>
@@ -678,7 +844,7 @@ export default function BenchmarkForm({
             <span>Enable Optional Parameter Sweep</span>
           </label>
           <span className="field-hint">
-            Sweeps one parameter over multiple values (requires exactly 1 workload).
+            Sweeps one workload parameter over multiple values (requires exactly 1 study workload).
           </span>
         </div>
 
@@ -736,9 +902,9 @@ export default function BenchmarkForm({
         {!validationError && validationInfo && (
           <div className="banner info">
             <span>
-              Valid configuration: <strong>{formatNumber(validationInfo.totalRuns)}</strong>{' '}
+              Valid benchmark configuration: <strong>{formatNumber(validationInfo.totalRuns)}</strong>{' '}
               run{validationInfo.totalRuns === 1 ? '' : 's'} (
-              <strong>{formatNumber(validationInfo.totalRequests)}</strong> total requests)
+              <strong>{formatNumber(validationInfo.totalRequests)}</strong> image retrieval requests)
               across {validationInfo.workloads?.length || 0} resolved workload
               {validationInfo.workloads?.length === 1 ? '' : 's'}.
             </span>
@@ -749,7 +915,7 @@ export default function BenchmarkForm({
         {!backendOnline && (
           <div className="banner warning">
             <span>
-              Java backend is currently offline. Start the server on{' '}
+              Java simulator backend is currently offline. Start the server on{' '}
               <code>http://127.0.0.1:8080/api</code> to validate and run live benchmarks.
             </span>
           </div>
@@ -762,7 +928,7 @@ export default function BenchmarkForm({
             disabled={!backendOnline || isRunning || Boolean(validationError)}
             onClick={() => handleSubmit('job')}
           >
-            {isRunning ? 'Benchmark Running...' : 'Run Benchmark'}
+            {isRunning ? 'Simulation Running...' : 'Run Benchmark'}
           </button>
 
           {canQuickSync && (
@@ -781,4 +947,3 @@ export default function BenchmarkForm({
     </section>
   );
 }
-
