@@ -2,17 +2,18 @@ import React from 'react';
 import { formatPercent } from '../utils/formatters';
 
 /**
- * 7. Winner Summary
- * Displays the best policy for each (workload, capacity) pair directly from report.winners.
+ * 7. Best-Performing Cache Policy Summary
+ * Displays the winning policy for each (workload, capacity) pair directly from report.winners.
  */
 export default function WinnerSummary({ report }) {
   const winners = Array.isArray(report.winners) ? report.winners : [];
 
   return (
     <div className="chart-card">
-      <h3 className="card-title">Winner Summary</h3>
+      <h3 className="card-title">Best-Performing Cache Policy</h3>
       <p className="card-subtitle">
-        Highest mean hit rate per workload and cache capacity (from <code>winners[]</code>).
+        Highest mean image retrieval hit rate per study workload and cached capacity (from{' '}
+        <code>winners[]</code>).
       </p>
 
       {winners.length === 0 ? (
@@ -24,8 +25,8 @@ export default function WinnerSummary({ report }) {
           <table>
             <thead>
               <tr>
-                <th>Workload</th>
-                <th>Capacity</th>
+                <th>Study Workload</th>
+                <th>Cached Capacity</th>
                 <th>Best Policy</th>
                 <th>Mean Hit Rate</th>
               </tr>
@@ -58,4 +59,3 @@ export default function WinnerSummary({ report }) {
     </div>
   );
 }
-

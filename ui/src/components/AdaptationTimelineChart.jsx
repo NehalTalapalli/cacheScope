@@ -15,7 +15,7 @@ import { formatNumber } from '../utils/formatters';
 import ChartTooltip from './ChartTooltip';
 
 /**
- * 6. Adaptation Over Time (Line Chart)
+ * 6. Cache Adaptation During Department & Workload Shifts (Line Chart)
  * Uses aggregates[].meanTimeline with windowHitRate (default) or cumulativeHitRate.
  * connectNulls={false} ensures null points render as gaps rather than 0.
  */
@@ -38,10 +38,12 @@ export default function AdaptationTimelineChart({
       <div className="card-header" style={{ marginBottom: 8 }}>
         <div>
           <h3 className="card-title">
-            Adaptation Over Time — {selectedWorkload} (Capacity {selectedCapacity})
+            Cache Adaptation During Department Switching — {selectedWorkload} (Capacity{' '}
+            {selectedCapacity})
           </h3>
           <p className="card-subtitle">
-            Window hit rate shows how fast each policy recovers when traffic patterns shift (e.g. HOTSET_SHIFT).
+            Window hit rate tracks how rapidly LRU, LFU, and FIFO recover when study access shifts
+            across departments or hot sets (e.g. HOTSET_SHIFT).
           </p>
         </div>
 
@@ -65,36 +67,37 @@ export default function AdaptationTimelineChart({
 
       {data.length === 0 ? (
         <div className="empty-state">
-          No timeline points in this report (set <code>timelinePoints &gt; 0</code> to capture adaptation over time).
+          No timeline points in this report (set <code>timelinePoints &gt; 0</code> to capture
+          cache adaptation over time).
         </div>
       ) : (
         <div className="chart-container" style={{ height: 340 }}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data} margin={{ top: 12, right: 20, left: 0, bottom: 12 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#24324a" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#1e2a3b" />
               <XAxis
                 dataKey="requestIndex"
-                stroke="#94a3b8"
+                stroke="#95a5bd"
                 tick={{ fontSize: 12 }}
                 tickFormatter={(v) => formatNumber(v)}
                 label={{
-                  value: 'Request Index',
+                  value: 'Study Retrieval Request Index',
                   position: 'insideBottom',
                   offset: -6,
-                  fill: '#94a3b8',
+                  fill: '#95a5bd',
                   fontSize: 12,
                 }}
               />
               <YAxis
                 domain={[0, 100]}
-                stroke="#94a3b8"
+                stroke="#95a5bd"
                 tick={{ fontSize: 12 }}
                 tickFormatter={(v) => `${v}%`}
               />
               <Tooltip
                 content={
                   <ChartTooltip
-                    labelFormatter={(idx) => `Request #${formatNumber(idx)}`}
+                    labelFormatter={(idx) => `Retrieval Request #${formatNumber(idx)}`}
                     valueFormatter={(val) =>
                       val === null || val === undefined ? 'No GETs (gap)' : `${val.toFixed(2)}%`
                     }
@@ -108,7 +111,7 @@ export default function AdaptationTimelineChart({
                   type="monotone"
                   dataKey={policy}
                   name={policy}
-                  stroke={POLICY_COLORS[policy] || '#38bdf8'}
+                  stroke={POLICY_COLORS[policy] || '#22d3ee'}
                   strokeWidth={2.3}
                   dot={{ r: 3 }}
                   activeDot={{ r: 5 }}
@@ -122,4 +125,3 @@ export default function AdaptationTimelineChart({
     </div>
   );
 }
-

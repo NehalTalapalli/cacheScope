@@ -15,8 +15,8 @@ import { buildGroupedByWorkloadData } from '../utils/reportSelectors';
 import ChartTooltip from './ChartTooltip';
 
 /**
- * 1. Hit Rate Comparison (Grouped Bar Chart)
- * Reads directly from report.aggregates at the selected cache capacity.
+ * 1. Image Retrieval Hit Rate Comparison (Grouped Bar Chart)
+ * Reads directly from report.aggregates at the selected cached study capacity.
  */
 export default function HitRateChart({ report, selectedCapacity }) {
   const policies = report.request?.policies || [];
@@ -26,19 +26,21 @@ export default function HitRateChart({ report, selectedCapacity }) {
 
   return (
     <div className="chart-card">
-      <h3 className="card-title">Hit Rate Comparison (Capacity {selectedCapacity})</h3>
+      <h3 className="card-title">
+        Image Retrieval Hit Rate (Capacity {selectedCapacity})
+      </h3>
       <p className="card-subtitle">
-        Mean hit rate (%) ± standard deviation across repetitions.
+        Mean study cache hit rate (%) ± standard deviation across simulation repetitions.
       </p>
 
       <div className="chart-container">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 12, right: 16, left: 0, bottom: 8 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#24324a" />
-            <XAxis dataKey="workloadLabel" stroke="#94a3b8" tick={{ fontSize: 12 }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#1e2a3b" />
+            <XAxis dataKey="workloadLabel" stroke="#95a5bd" tick={{ fontSize: 12 }} />
             <YAxis
               domain={[0, 100]}
-              stroke="#94a3b8"
+              stroke="#95a5bd"
               tick={{ fontSize: 12 }}
               tickFormatter={(v) => `${v}%`}
             />
@@ -61,14 +63,14 @@ export default function HitRateChart({ report, selectedCapacity }) {
                 key={policy}
                 dataKey={policy}
                 name={policy}
-                fill={POLICY_COLORS[policy] || '#38bdf8'}
+                fill={POLICY_COLORS[policy] || '#22d3ee'}
                 radius={[4, 4, 0, 0]}
               >
                 <ErrorBar
                   dataKey={`${policy}_stddev`}
                   width={4}
                   strokeWidth={1.5}
-                  stroke="#e2e8f0"
+                  stroke="#e6edf6"
                 />
               </Bar>
             ))}
@@ -78,4 +80,3 @@ export default function HitRateChart({ report, selectedCapacity }) {
     </div>
   );
 }
-
